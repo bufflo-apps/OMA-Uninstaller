@@ -1,0 +1,58 @@
+{
+  "apps": [
+    {
+      "id": "omauninstaller",
+      "name": "OMA-Uninstaller",
+      "kind": "desktop",
+      "latest": "v4",
+      "zip_prefix": "omauninstaller",
+      "github": "",
+      "site": "",
+      "links": [],
+      "alarm_seen_version": "",
+      "last_run_method": "",
+      "design": "Uninstaller core only: list installed programs from apt/dpkg, pacman (Arch), Flatpak apps and Snap where available; search, source filter, manual-only filter, name/size sort. Removal always preview first: apt apt-get -s / pacman -Rs --print dry-run shows packages removed together + exact command; flatpak/snap show app + exact command with runtime/base note. Options saved: remove unneeded dependencies (default on), delete config/app data purge (default off). System-core blocked (Essential/Required, kernel, systemd, dpkg/apt/pacman, snap core/base) and preview containing core disables removal; desktop/driver/many warnings need I-understand checkbox. Confirm modal, then pkexec (flatpak own polkit), progress/done verified-gone/failed with output, preview re-checked before run. No auto-run, leftover cleanup not in v1. Pastel caramel trash-bin icon (no face-like elements), caramel theme default, 10 themes, English default / Korean saved, program name in title bar only, File/Edit/Tools/Help menu.",
+      "features": [
+        "List from apt/dpkg, pacman (Arch), Flatpak apps, Snap - whichever exist",
+        "Search, source filter, only-programs-I-installed filter, name/size sort",
+        "Preview first: real dry-run for apt/pacman, exact command always shown",
+        "Options: remove unneeded dependencies (default on), purge config/data (default off)",
+        "System-core packages blocked; preview taking core with it disables removal",
+        "Strong warning + I-understand checkbox for desktop/driver/large removals",
+        "Confirmation modal, then pkexec; progress, verified-gone success, failure output",
+        "Nothing automatic; leftover settings cleanup not in v1",
+        "Pastel caramel icon/theme, 10 themes, English default / Korean saved, version in footer",
+        "Progress status window for long work: task, current item, real %/bar/done-total or indeterminate (no fake %), completion + failure notifications"
+      ],
+      "memo": "OneMoreApp public name OMA-Uninstaller. Bufflo pick #2 (2026-12-23), Xubuntu 24.04 KDE X11 first, Arch KVM next. Runtime: pkexec (apt pkexec / pacman polkit). PC build/run and real removal not yet confirmed.",
+      "versions": [
+        {
+          "version": "v2",
+          "date": "2026-12-23",
+          "status": "최신",
+          "blocked": false,
+          "memo": "",
+          "note": "v2: progress status window (task/current item/real % or indeterminate, done/total) + completion/failure notifications for long work; preview/confirm and design unchanged. v1 do not build. PC build/run not yet confirmed."
+        },
+        {
+          "version": "v1",
+          "date": "2026-12-23",
+          "status": "이전",
+          "blocked": false,
+          "memo": "",
+          "note": "First version: apt/pacman/flatpak/snap list + search, dry-run preview with exact command, system-core block, confirm then pkexec removal with verified result, pastel caramel icon, 10 themes, EN/KO."
+        },
+        {
+          "version": "v3",
+          "date": "2026-12-24",
+          "note": "Display name unified to OMA-Uninstaller (OMA- distribution naming). No functional change."
+        },
+        {
+          "version": "v4",
+          "date": "2026-12-24",
+          "note": "Fix beta build failure E0428: command helper fn run() collided with pub fn run() entry point; helper renamed to run_cmd. Also build/install scripts now look for OMA-Uninstaller_*.AppImage (productName). src-tauri cargo check + core tests pass here; PC beta build not yet confirmed."
+        }
+      ]
+    }
+  ]
+}

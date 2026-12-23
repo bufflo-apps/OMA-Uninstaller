@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="caramel">
+<head>
+<meta charset="utf-8">
+<title>OMA-Uninstaller</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav class="menubar" id="menubar">
+    <div class="menu">
+      <button class="menu-btn" data-menu="file" data-i18n="menuFile">File</button>
+      <div class="menu-list hidden" id="menu-file">
+        <button id="mRefresh" data-i18n="refresh">Refresh list</button>
+        <button id="mQuit" data-i18n="quit">Quit</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="edit" data-i18n="menuEdit">Edit</button>
+      <div class="menu-list hidden" id="menu-edit">
+        <button id="mSearch" data-i18n="focusSearch">Search…</button>
+        <button id="mClearSel" data-i18n="clearSel">Clear selection</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="tools" data-i18n="menuTools">Tools</button>
+      <div class="menu-list hidden" id="menu-tools">
+        <button id="mSettings" data-i18n="settings">Settings</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="help" data-i18n="menuHelp">Help</button>
+      <div class="menu-list hidden" id="menu-help">
+        <button id="mAbout" data-i18n="about">About</button>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <span id="sourceBadge" class="badge"></span>
+  </nav>
+  <div id="resultBar" class="result hidden"></div>
+</header>
+
+<main>
+  <section id="listPane">
+    <h2 data-i18n="installed">Installed programs</h2>
+    <div class="chips" id="sourceChips"></div>
+    <input id="search" type="search" autocomplete="off">
+    <div class="row wrap">
+      <label class="row"><input type="checkbox" id="manualOnly">
+        <span data-i18n="manualOnly">Only programs I installed</span></label>
+      <label class="row"><span data-i18n="sort">Sort</span>
+        <select id="sortSel">
+          <option value="name" data-i18n="sortName">Name</option>
+          <option value="size" data-i18n="sortSize">Size (big first)</option>
+        </select></label>
+      <button id="refreshBtn" data-i18n="refresh">Refresh list</button>
+    </div>
+    <div id="countLine" class="count"></div>
+    <div id="pkgList"></div>
+    <p class="hint" data-i18n="listHint">Click a program to see it on the right. Nothing is removed until you preview and confirm. 🔒 means this app will not remove it (system core).</p>
+  </section>
+
+  <section id="detailPane">
+    <h2 data-i18n="selected">Selected program</h2>
+    <div id="detailEmpty" class="detail-card"><p class="hint" data-i18n="pickOne">Pick a program from the list.</p></div>
+    <div id="detailCard" class="detail-card hidden">
+      <div class="detail-name" id="dName"></div>
+      <div class="detail-desc" id="dDesc"></div>
+      <div class="kv" id="dKv"></div>
+      <div id="dBlocked" class="box blocked hidden"></div>
+      <div id="dWarn" class="box warn hidden"></div>
+      <label class="row"><input type="checkbox" id="optDeps">
+        <span data-i18n="optDeps">Also remove dependencies that are no longer needed</span></label>
+      <label class="row"><input type="checkbox" id="optPurge">
+        <span id="optPurgeLabel"></span></label>
+      <p class="hint" id="optHint"></p>
+      <div class="actions">
+        <button id="previewBtn" class="primary big" data-i18n="preview">Preview removal</button>
+        <button id="removeBtn" class="danger-btn big" disabled data-i18n="remove">Remove…</button>
+      </div>
+      <p class="hint" data-i18n="previewHint">Preview runs a dry-run only — nothing is removed. The Remove button opens one more confirmation with the exact command.</p>
+    </div>
+
+    <div id="previewCard" class="detail-card hidden">
+      <h2 data-i18n="previewTitle">Removal preview</h2>
+      <div id="pvBlocked" class="box blocked hidden"></div>
+      <div id="pvWarn" class="box warn hidden"></div>
+      <div class="hint" data-i18n="willRemove">These will be removed:</div>
+      <div class="removes" id="pvRemoves"></div>
+      <div class="hint" data-i18n="exactCommand">Exact command that will run:</div>
+      <div class="cmd" id="pvCommand"></div>
+      <p class="hint" id="pvNote"></p>
+      <details id="pvDryWrap"><summary data-i18n="dryOutput">Dry-run output</summary><pre id="pvDry"></pre></details>
+    </div>
+
+    <div id="outputCard" class="detail-card hidden">
+      <h2 data-i18n="lastResult">Last removal result</h2>
+      <div class="cmd" id="outCommand"></div>
+      <details open><summary data-i18n="output">Output</summary><pre id="outText"></pre></details>
+    </div>
+  </section>
+</main>
+
+<div id="confirmPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="confirmTitle">Remove this program?</h2>
+    <p class="about-text" id="confirmText"></p>
+    <div class="removes" id="confirmRemoves"></div>
+    <div class="cmd" id="confirmCommand"></div>
+    <div id="confirmWarn" class="box warn hidden"></div>
+    <label class="row hidden" id="confirmUnderstandRow"><input type="checkbox" id="confirmUnderstand">
+      <span data-i18n="understand">I understand this may affect the system.</span></label>
+    <p class="hint" data-i18n="confirmHint">Your system may ask for your password (pkexec / polkit). This app never sees or stores it.</p>
+    <div class="modal-actions">
+      <button id="confirmCancel" data-i18n="cancel">Cancel</button>
+      <button id="confirmYes" class="danger-btn" data-i18n="removeNow">Remove now</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="settings">Settings</h2>
+    <label class="row"><span data-i18n="theme">Theme</span>
+      <select id="setTheme"></select></label>
+    <label class="row"><span data-i18n="language">Language</span>
+      <select id="setLang"><option value="en">English</option><option value="ko">한국어</option></select></label>
+    <p class="hint" id="dataPath"></p>
+    <div class="modal-actions">
+      <button id="settingsClose" class="primary" data-i18n="saveClose">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="aboutPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="about">About</h2>
+    <p class="about-text" data-i18n="aboutText">Uninstaller for Linux. Lists programs from apt/dpkg, pacman (Arch), Flatpak and Snap where available. Removal is always preview first: a dry-run shows exactly which packages go together and the exact command, system-core packages are blocked, and nothing runs until you confirm. Leftover settings cleanup is not in v1.</p>
+    <div class="modal-actions">
+      <button id="aboutClose" class="primary" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<footer><span id="status"></span><span class="spacer"></span><span>omauninstaller-v4 · v0.4.0</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
