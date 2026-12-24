@@ -1,5 +1,7 @@
 # OMA-Uninstaller
 
+![OMA-Uninstaller screenshot](docs/screenshot.png)
+
 Uninstaller for Linux (OneMoreApp). Core only: list installed programs,
 search, preview the removal, then remove after one confirmation.
 Rust + Tauri. Pastel caramel icon and theme by default, 10 themes,
