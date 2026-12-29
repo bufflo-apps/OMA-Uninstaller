@@ -1,0 +1,36 @@
+NOTICE - OMA-Uninstaller
+
+OMA-Uninstaller is licensed under the MIT License. See the LICENSE file in this
+directory (Copyright (c) 2026 Bufflo).
+
+Copied / vendored third-party code
+-----------------------------------
+None found in this source tree. There is no vendor/ directory and no
+third-party source, icon set, font, or filter list copied into the
+tree. Browser names appear only as data for finding leftover browser
+profiles/settings to clean; no browser code is included.
+
+External programs (invoked, not bundled)
+----------------------------------------
+The following are separate system programs. They are executed as
+external processes, are not included in this zip, and are not covered
+by this project's MIT license:
+
+- apt / apt-get / apt-cache / apt-mark / dpkg / dpkg-query, pacman,
+  flatpak (with flatpak-spawn inside the Flatpak sandbox), and snap:
+  listing and removing installed packages.
+- pkexec (polkit): running the privileged removal commands.
+- systemctl, journalctl, df: service and system-cleanup information.
+- curl: update check.
+- notify-send, xdg-open: desktop notification / opening folders.
+
+Ordinary Cargo dependencies are not listed here one by one. They are
+fetched from crates.io at build time (see the Cargo.toml / Cargo.lock
+files) and remain under their own licenses; this NOTICE covers code and
+assets actually copied into this source tree and external programs the
+app invokes or downloads.
+
+No third-party icon or font files are bundled in this source tree. The
+app icons are the project's own PNG files, and the UI only names system
+fonts (for example "Noto Sans CJK KR", system-ui, monospace); no font
+files are included or redistributed.

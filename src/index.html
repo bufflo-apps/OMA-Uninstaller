@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="caramel">
+<head>
+<meta charset="utf-8">
+<title>OMA-Uninstaller</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav class="menubar" id="menubar">
+    <div class="menu">
+      <button class="menu-btn" data-menu="file" data-i18n="menuFile">파일</button>
+      <div class="menu-list hidden" id="menu-file">
+        <button id="mRefresh" data-i18n="refresh">목록 새로고침</button>
+        <button id="mExportCsv">목록 내보내기 CSV</button>
+        <button id="mExportJson">목록 내보내기 JSON</button>
+        <button id="mExportHtml">목록 내보내기 HTML</button>
+        <button id="mBackup">패키지 목록 백업</button>
+        <button id="mQuit" data-i18n="quit">Quit</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="edit" data-i18n="menuEdit">편집</button>
+      <div class="menu-list hidden" id="menu-edit">
+        <button id="mSearch" data-i18n="focusSearch">Search…</button>
+        <button id="mClearSel" data-i18n="clearSel">Clear selection</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="tools" data-i18n="menuTools">도구</button>
+      <div class="menu-list hidden" id="menu-tools">
+        <button id="mCleanup">잔여 설정 청소</button>
+        <button id="mCleaner">시스템 정리</button>
+        <button id="mStartup">시작 프로그램·서비스</button>
+        <button id="mHistory">제거 기록</button>
+        <button id="mUpdate">업데이트 확인</button>
+        <button id="mErrorLog">오류 로그 내보내기</button>
+        <button id="mSettingsBackup">설정 백업</button>
+        <button id="mSettingsRestore">설정 복원</button>
+        <button id="mSettings" data-i18n="settings">Settings</button>
+      </div>
+    </div>
+    <div class="menu">
+      <button class="menu-btn" data-menu="help" data-i18n="menuHelp">도움말</button>
+      <div class="menu-list hidden" id="menu-help">
+        <button id="mAbout" data-i18n="about">About</button>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button id="langKo" class="lang-btn on" type="button">한국어</button>
+    <button id="langEn" class="lang-btn" type="button">English</button>
+    <span id="sourceBadge" class="badge"></span>
+  </nav>
+  <div id="resultBar" class="result hidden"></div>
+  <div id="sysWarn" class="result fail hidden"></div>
+  <div class="tabs" id="mainTabs">
+    <button class="tab on" data-tab="programs">📦 프로그램</button>
+    <button class="tab" data-tab="cleanup">🧹 잔여 설정 청소</button>
+    <button class="tab" data-tab="cleaner">🧽 시스템 정리</button>
+    <button class="tab" data-tab="startup">🚀 시작·서비스</button>
+    <button class="tab" data-tab="history">🕘 제거 기록</button>
+  </div>
+</header>
+
+<main>
+  <section id="listPane">
+    <h2 data-i18n="installed">설치된 프로그램</h2>
+    <div class="chips" id="sourceChips"></div>
+    <input id="search" type="search" autocomplete="off">
+    <div class="row wrap">
+      <label class="row"><input type="checkbox" id="manualOnly">
+        <span data-i18n="manualOnly">Only programs I installed</span></label>
+      <label class="row"><span data-i18n="sort">Sort</span>
+        <select id="sortSel">
+          <option value="name" data-i18n="sortName">Name</option>
+          <option value="size" data-i18n="sortSize">Size (big first)</option>
+          <option value="date">설치 날짜 (최근 먼저)</option>
+        </select></label>
+      <select id="filterSel" title="필터">
+        <option value="all">전체 보기</option>
+        <option value="running">실행 중</option>
+        <option value="orphan">고아/자동제거 후보</option>
+        <option value="residual">잔여 설정(rc)</option>
+        <option value="warn">경고 대상</option>
+        <option value="duplicate">중복 설치</option>
+        <option value="favorite">즐겨찾기</option>
+        <option value="hidden">숨긴 것</option>
+        <option value="excluded">제거 제외</option>
+      </select>
+      <button id="refreshBtn" data-i18n="refresh">목록 새로고침</button>
+    </div>
+    <div class="row wrap multi-bar">
+      <button id="selAllBtn">보이는 것 전체 선택</button>
+      <button id="selNoneBtn">선택 해제</button>
+      <button id="selInvertBtn">선택 반전</button>
+      <span id="selCount" class="count"></span>
+      <label class="row skip-label" title="미리보기 화면을 건너뛰고 확인 창 1번만 거쳐 바로 제거해요 (안전 검사는 실행)">
+        <input type="checkbox" id="skipPreview">
+        <span>미리보기 없이 바로 제거</span></label>
+      <span class="spacer"></span>
+      <button id="multiPreviewBtn" class="primary" disabled>선택한 것 제거 미리보기</button>
+    </div>
+    <div id="countLine" class="count"></div>
+    <div id="pkgList" tabindex="0"></div>
+    <p class="hint" data-i18n="listHint">Click a program to see it on the right. Nothing is removed until you preview and confirm. 🔒 means this app will not remove it (system core).</p>
+  </section>
+
+  <section id="detailPane">
+    <h2 data-i18n="selected">선택한 프로그램</h2>
+    <div id="detailEmpty" class="detail-card"><p class="hint" data-i18n="pickOne">Pick a program from the list.</p></div>
+    <div id="detailCard" class="detail-card hidden">
+      <div class="detail-head"><span id="dIcon"></span><div class="detail-name" id="dName"></div></div>
+      <div class="detail-desc" id="dDesc"></div>
+      <div class="kv" id="dKv"></div>
+      <div id="dBlocked" class="box blocked hidden"></div>
+      <div id="dWarn" class="box warn hidden"></div>
+      <div class="actions small-actions">
+        <button id="dDetailBtn">상세 정보</button>
+        <button id="dFavBtn">★ 즐겨찾기</button>
+        <button id="dHideBtn">숨기기</button>
+        <button id="dExcludeBtn">제거 제외</button>
+        <button id="dCopyBtn">이름·명령·경로 복사</button>
+        <button id="dOpenBtn">포함 폴더 열기</button>
+      </div>
+      <div id="dDetail" class="detail-info hidden"></div>
+      <label class="row opt-row"><input type="checkbox" id="optDeps">
+        <span data-i18n="optDeps">Also remove dependencies that are no longer needed</span></label>
+      <label class="row opt-row opt-purge-row"><input type="checkbox" id="optPurge">
+        <span id="optPurgeLabel"></span></label>
+      <p class="hint" id="optPurgeHint"></p>
+      <label class="row opt-row"><input type="checkbox" id="optSkipPreview">
+        <span>미리보기 없이 바로 제거 (확인 창 1번만, 안전 검사는 실행)</span></label>
+      <p class="hint" id="optSkipHint">켜면 미리보기 화면을 건너뛰고 확인 창 1번만 거쳐요. 같이 지워지는 패키지까지 확인하는 안전 검사는 그대로 실행해서, 확인 창에 전부 보여주고 시스템 핵심이 끼면 차단해요. 비밀번호는 여러 출처를 골라도 한 번만 물어봐요.</p>
+      <label class="row opt-row"><input type="checkbox" id="optBackup">
+        <span>제거 전 복원 지점·설정 백업 자동 생성</span></label>
+      <p class="hint" id="optHint"></p>
+      <div class="actions small-actions">
+        <button id="dForceBtn" class="danger-btn">강제 제거 (깨진 패키지)…</button>
+        <button id="dRestoreBtn">복원 지점 목록</button>
+      </div>
+      <div id="restoreList" class="detail-info hidden"></div>
+      <div class="actions">
+        <button id="previewBtn" class="primary big" data-i18n="preview">제거 미리보기</button>
+        <button id="removeBtn" class="danger-btn big" disabled data-i18n="remove">제거…</button>
+      </div>
+      <p class="hint" data-i18n="previewHint">Preview runs a dry-run only — nothing is removed. The Remove button opens one more confirmation with the exact command.</p>
+    </div>
+
+    <div id="previewCard" class="detail-card hidden">
+      <h2 data-i18n="previewTitle">Removal preview</h2>
+      <div id="pvBlocked" class="box blocked hidden"></div>
+      <div id="pvWarn" class="box warn hidden"></div>
+      <div id="pvFrees" class="frees"></div>
+      <div class="hint" data-i18n="willRemove">These will be removed:</div>
+      <div class="removes" id="pvRemoves"></div>
+      <div class="hint" data-i18n="exactCommand">Exact command that will run:</div>
+      <div class="cmd" id="pvCommand"></div>
+      <p class="hint" id="pvNote"></p>
+      <div id="pvInstalls" class="box warn hidden"></div>
+      <div id="pvData" class="hint"></div>
+      <details id="pvDryWrap"><summary data-i18n="dryOutput">Dry-run output</summary><pre id="pvDry"></pre></details>
+    </div>
+
+    <div id="outputCard" class="detail-card hidden">
+      <div class="row"><h2 data-i18n="lastResult">Last removal result</h2>
+        <span class="spacer"></span>
+        <button id="outputCloseBtn" class="small-btn" title="결과 닫기">✕ 닫기</button></div>
+      <div id="outSummary" class="frees"></div>
+      <details id="outDetails"><summary data-i18n="output">Output</summary>
+        <div class="cmd" id="outCommand"></div>
+        <pre id="outText"></pre></details>
+    </div>
+  </section>
+</main>
+
+<section id="cleanupPane" class="tab-pane hidden">
+  <div class="row wrap">
+    <h2>🧹 잔여 설정 청소</h2>
+    <button id="cleanupScanBtn" class="primary">다시 찾기</button>
+    <button id="cleanupAllBtn">전부 선택</button>
+    <button id="cleanupNoneBtn">선택 해제</button>
+    <span id="cleanupCount" class="count"></span>
+    <span class="spacer"></span>
+    <button id="cleanupRunBtn" class="danger-btn" disabled>선택한 것 청소…</button>
+  </div>
+  <p class="hint">지운 프로그램의 남은 설정(rc), 자동제거 후보, 고아 패키지, 안 쓰는 Flatpak 런타임, 옛 Snap 리비전, 지운 브라우저(Chrome·Chromium·Firefox·Brave·Edge·Opera·Vivaldi 등)의 남은 프로필·설정·캐시 폴더(Flatpak·Snap 데이터 포함), 주인 없는 설정·데이터 폴더, 깨진 바로가기·자동시작·서비스, 빈 폴더를 찾아요. 폴더·파일은 휴지통으로 보내서 되돌릴 수 있어요. 브라우저 프로필에는 북마크·비밀번호가 들어 있을 수 있으니 확인하고 선택하세요.</p>
+  <div id="cleanupList"></div>
+  <div id="cleanupResult" class="detail-card hidden">
+    <div class="row"><h2>청소 결과</h2><span class="spacer"></span>
+      <button id="cleanupResultCloseBtn" class="small-btn" title="결과 닫기">✕ 닫기</button></div>
+    <div id="cleanupSummary" class="frees"></div>
+    <details id="cleanupDetails"><summary>출력</summary><pre id="cleanupOut"></pre></details>
+  </div>
+</section>
+
+<section id="cleanerPane" class="tab-pane hidden">
+  <div class="row wrap">
+    <h2>🧽 시스템 정리</h2>
+    <button id="cleanerScanBtn" class="primary">검사</button>
+    <button id="cleanerAllBtn">전부 선택</button>
+    <button id="cleanerNoneBtn">선택 해제</button>
+    <button id="cleanerSafeBtn">안전 항목만 선택</button>
+    <span id="cleanerCount" class="count"></span>
+    <span class="spacer"></span>
+    <button id="cleanerRunBtn" class="danger-btn" disabled>선택한 것 정리…</button>
+  </div>
+  <p class="hint">앱 캐시·썸네일·임시 파일, 브라우저 캐시·쿠키·방문기록(브라우저별, 기본 꺼짐), 휴지통, 오래된 다운로드, systemd 저널·시스템 로그, 패키지 캐시(apt·pacman·dnf), 안 쓰는 Flatpak·옛 Snap 리비전, 오래된 커널(현재+가장 새 커널 보호), 깨진 바로가기·자동시작·빈 폴더, 주인 없는 폴더를 한 화면에서 검사해요. 항목별 용량을 보고 선택한 것만, 미리보기 확인 후 정리해요. 홈 파일은 휴지통으로 보내서 되돌릴 수 있고, 비밀번호는 한 번만 물어봐요.</p>
+  <div id="cleanerDisk" class="count"></div>
+  <div id="cleanerList"></div>
+  <div class="row wrap" style="margin-top:14px">
+    <h2>중복 파일 찾기</h2>
+    <input id="dupDir" type="text" placeholder="검사 폴더 (비우면 다운로드 폴더)" style="flex:1;min-width:220px">
+    <button id="dupScanBtn" class="primary">중복 검사</button>
+    <span id="dupCount" class="count"></span>
+    <span class="spacer"></span>
+    <button id="dupRunBtn" class="danger-btn" disabled>선택한 여분 휴지통으로…</button>
+  </div>
+  <p class="hint">크기가 같고 내용 전체 해시가 같은 파일(100KB 이상)을 찾아요. 그룹마다 첫 파일은 남기고 여분만 기본 선택돼요.</p>
+  <div id="dupList"></div>
+  <div id="cleanerStats" class="detail-card hidden"></div>
+  <div id="cleanerResult" class="detail-card hidden">
+    <div class="row"><h2>정리 결과</h2><span class="spacer"></span>
+      <button id="cleanerResultCloseBtn" class="small-btn">✕ 닫기</button></div>
+    <div id="cleanerSummary" class="frees"></div>
+    <details id="cleanerDetails"><summary>출력</summary><pre id="cleanerOut"></pre></details>
+  </div>
+</section>
+
+<section id="startupPane" class="tab-pane hidden">
+  <div class="row wrap">
+    <h2>🚀 시작 프로그램·서비스</h2>
+    <button id="startupScanBtn" class="primary">새로고침</button>
+    <input id="startupSearch" type="search" placeholder="검색…" style="flex:1;min-width:180px">
+    <span id="startupCount" class="count"></span>
+  </div>
+  <p class="hint">자동시작 프로그램과 systemd 서비스(사용자·시스템)를 한곳에서 켜고 꺼요. 자동시작은 사용자 복사본으로 덮어써서 되돌릴 수 있고, 시스템 서비스는 비밀번호를 한 번 물어봐요.</p>
+  <div id="startupList"></div>
+</section>
+
+<section id="historyPane" class="tab-pane hidden">
+  <div class="row wrap">
+    <h2>🕘 제거 기록</h2>
+    <button id="historyRefreshBtn">새로고침</button>
+    <button id="historyCsvBtn">기록 CSV</button>
+    <button id="historyJsonBtn">기록 JSON</button>
+    <button id="historyHtmlBtn">기록 HTML</button>
+    <button id="backupBtn">패키지 목록 백업</button>
+    <span id="historyCount" class="count"></span>
+  </div>
+  <p class="hint">제거·청소 기록이 날짜, 명령, 결과, 확보 용량과 함께 저장돼요. 다시 설치 명령을 복사할 수 있어요.</p>
+  <div id="historyList"></div>
+</section>
+
+<div id="ctxMenu" class="ctx hidden"></div>
+
+<div id="confirmPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="confirmTitle">Remove this program?</h2>
+    <p class="about-text" id="confirmText"></p>
+    <div class="removes" id="confirmRemoves"></div>
+    <div class="cmd" id="confirmCommand"></div>
+    <div id="confirmWarn" class="box warn hidden"></div>
+    <label class="row hidden" id="confirmUnderstandRow"><input type="checkbox" id="confirmUnderstand">
+      <span data-i18n="understand">I understand this may affect the system.</span></label>
+    <p class="hint" data-i18n="confirmHint">Your system may ask for your password (pkexec / polkit). This app never sees or stores it.</p>
+    <div class="modal-actions">
+      <button id="confirmCancel" data-i18n="cancel">Cancel</button>
+      <button id="confirmYes" class="danger-btn" data-i18n="removeNow">Remove now</button>
+    </div>
+  </div>
+</div>
+
+<div id="settingsPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="settings">Settings</h2>
+    <label class="row"><span data-i18n="theme">Theme</span>
+      <select id="setTheme"></select></label>
+    <label class="row"><span data-i18n="language">Language</span>
+      <select id="setLang"><option value="en">English</option><option value="ko">한국어</option></select></label>
+    <label class="row"><input type="checkbox" id="setBackup">
+      <span>제거 전 복원 지점·설정 백업 자동 생성</span></label>
+    <label class="row"><span>예약 정리 (일, 0=끔)</span>
+      <input id="setCleanDays" type="number" min="0" max="365" style="width:80px"></label>
+    <label class="row"><input type="checkbox" id="setCleanAuto">
+      <span>예약 때 안전 항목(캐시·썸네일·임시) 자동 정리 (끄면 알림만)</span></label>
+    <label class="row"><span>디스크 부족 알림 (GB, 0=끔)</span>
+      <input id="setDiskAlert" type="number" min="0" max="10000" style="width:80px"></label>
+    <label class="row"><input type="checkbox" id="setUpdateCheck">
+      <span>시작할 때 업데이트 확인</span></label>
+    <label class="row"><span>업데이트 확인 주소</span>
+      <input id="setUpdateUrl" type="text" placeholder="https://…/version.json" style="flex:1"></label>
+    <div class="row wrap">
+      <button id="setUpdateNowBtn">지금 업데이트 확인</button>
+      <button id="setErrorLogBtn">오류 로그 내보내기</button>
+      <button id="setBackupBtn">설정 백업</button>
+      <button id="setRestoreBtn">설정 복원</button>
+    </div>
+    <p class="hint" id="dataPath"></p>
+    <div class="modal-actions">
+      <button id="settingsClose" class="primary" data-i18n="saveClose">Save &amp; Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="aboutPanel" class="modal hidden">
+  <div class="modal-card">
+    <h2 data-i18n="about">About</h2>
+    <p class="about-text" data-i18n="aboutText">Uninstaller for Linux. Lists programs from apt/dpkg, pacman (Arch), Flatpak and Snap where available. Removal is always preview first: a dry-run shows exactly which packages go together and the exact command, system-core packages are blocked, and nothing runs until you confirm. Leftover cleanup, multi-remove, history and freed-space preview are included.</p>
+    <div class="modal-actions">
+      <button id="aboutClose" class="primary" data-i18n="close">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<footer><span id="status"></span><span class="spacer"></span><span>omauninstaller-v13 · v0.13.0</span></footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OMA-Uninstaller
+Comment=Remove programs and clean the system (preview first)
+Exec=omauninstaller
+Icon=com.onemoreapp.omauninstaller
+Categories=System;PackageManager;
+Terminal=false
+StartupWMClass=com.onemoreapp.omauninstaller

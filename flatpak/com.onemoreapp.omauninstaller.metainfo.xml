@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.onemoreapp.omauninstaller</id>
+  <name>OMA-Uninstaller</name>
+  <summary>Remove installed programs with preview first</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Lists programs from apt/dpkg, pacman, Flatpak, Snap and local
+    home installs. Removal is always previewed first: a dry-run shows
+    exactly which packages go together and the exact command,
+    system-core packages are blocked, and nothing runs until you
+    confirm. Leftover and system cleanup move home files to the trash
+    so they can be restored.</p>
+  </description>
+  <launchable type="desktop-id">com.onemoreapp.omauninstaller.desktop</launchable>
+  <categories>
+    <category>System</category>
+    <category>PackageManager</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.13.0" date="2026-12-28"/>
+  </releases>
+</component>

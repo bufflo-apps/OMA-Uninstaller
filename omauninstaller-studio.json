@@ -1,0 +1,139 @@
+{
+  "apps": [
+    {
+      "id": "omauninstaller",
+      "name": "OMA-Uninstaller",
+      "kind": "desktop",
+      "latest": "v13",
+      "zip_prefix": "omauninstaller",
+      "github": "",
+      "site": "",
+      "links": [],
+      "alarm_seen_version": "",
+      "last_run_method": "",
+      "design": "v13: 전수조사 안전 수정. 미리보기 없이 바로 제거에서도 안전 드라이런 실행(동반 제거 목록 확인·systemd 등 핵심 동반 차단), 실행은 미리보기 목록 그대로만(명시 목록+pkexec 안 범위 가드), 빈 지문 거부, 잔여 청소·시스템 정리 미리보기+보호 검사+지문 강제, 로컬 자기 자신 제거 차단(설정·복원 지점 보호), 목록 캐시 30초 만료+파괴 경로 재조회, 복원 지점 manifest v2+복원 기능, 설정 원자 저장·필드별 복구, Flatpak host 연동·metainfo, deb/rpm 의존성, CSP. v12 이하 빌드 금지. Uninstaller v12: 실제 파일 검증 수정. 미리보기 확보 용량 하드링크 중복 계산·스파스 파일 겉보기 크기 수정(하드링크 inode 1회, 스파스 할당 블록). v11 이하 빌드 금지. Uninstaller v11: v11: 심화 테스트 수정. v10은 컴파일 자체가 안 됐음(구조체 리터럴 pub(crate), String::display) 수정. 오래된 커널 보호 버그 수정(커널 빌드 번호를 숫자로 비교: 6.8.0-51이 6.8.0-9보다 오래된 것으로 보여 최신 커널이 삭제 대상으로 나왔음, linux-modules-extra·linux-signed-image 인식, grub-efi-amd64-signed 등 핵심 차단 추가). 청소 정확도: 폴더 크기 바이트 정확히 올림(작은 파일 캐시 1.8MB가 0KB로 숨던 문제), 같은 폴더 중복 목록 제거(앱 캐시+주인 없는 폴더, .cache/mozilla와 브라우저 캐시 이중 계산·두 번째 삭제 실패), 휴지통 크기 info 포함, 시스템 로그는 실제 지울 .gz 크기만, 사라진 항목은 실패로 보고, 다운로드 폴더 user-dirs.dirs 따름. 임시 파일: UID 환경변수 대신 실제 uid 검사(소유자 검사 꺼져 있던 문제), 폴더 안 최신 파일 기준, 삭제 실패 보고. 중복 찾기: 내용 전체 해시(앞·뒤 샘플이라 중간만 다른 파일이 중복으로 잡히던 문제), 하드링크·심링크 제외, 100KB 이상. 심링크 폴더를 통한 홈 밖 파일 휴지통 이동 차단, 강제 제거 핵심 차단은 목록에 없어도 이름으로 차단. v10 이하 빌드 금지. Uninstaller v10: v10: CCleaner식 시스템 정리 탭 추가(앱 캐시·썸네일·임시, 브라우저 캐시·쿠키·방문기록 브라우저별 기본 꺼짐, 휴지통, 오래된 다운로드, systemd 저널·시스템 로그, apt/pacman/dnf 패키지 캐시, 안 쓰는 Flatpak·옛 Snap, 오래된 커널 현재+최신 보호, 깨진 바로가기·자동시작·빈 폴더·주인 없는 폴더, 한 화면 검사·선택·미리보기 확인, 홈 파일 휴지통, 비밀번호 1회), 중복 파일 찾기, 예약 자동 정리(systemd 타이머, 안전 항목만 자동/알림만), 디스크 부족 알림, 정리 전후 확보 용량 통계·기록, 제거 전 복원 지점·설정 백업 자동 생성, 강제 제거(깨진 패키지, 핵심 차단 유지, 이중 확인), 시작 프로그램·서비스 관리 탭, 업데이트 확인, 오류 로그 내보내기, 설정 백업/복원, deb/rpm/AppImage/Flatpak 패키지. v9 이하 빌드 금지. Uninstaller v9: after-removal screen fixed (old result card cleared on new selection/preview, compact collapsed result summary with close button, selection/preview reset, removed items leave list immediately, virtual-list scroll clamped); one pkexec password prompt for a whole multi-source batch and for cleanup (per-group markers, failure isolation, history per group); 'remove without preview' checkbox (no dry-run command, one confirmation with count/names/freed space, core block kept); speed (parallel source listing, cached listing instead of ~5-6 full re-lists per removed group, light per-source verification + incremental list update, icon/folder-size caches, one-pass home data matching, parallel preview groups, listing time in status bar). Uninstaller v8: browser leftovers in cleanup tab (profile/settings/cache of uninstalled Chrome/Chromium/Firefox/Brave/Edge/Opera/Vivaldi + 13 more, incl. nested ~/.mozilla/firefox, BraveSoftware, Flatpak ~/.var/app, Snap ~/snap; installed browser hidden, beta/flatpak/snap leftovers shown separately, profiles never pre-checked, cache pre-checked, trash). Browser purge also includes real profile/cache paths (stable/beta apart). Uninstaller v7: fix delete-data/settings checkbox reverting on click (setting updated before re-render), big clickable option row with found data folders+size shown, apt/pacman purge also trashes home data/settings/cache/state folders matched by name after verified removal (preview lists them, fingerprint covers them), local same folder set. Uninstaller v6: only-programs-I-installed by default, multi-select removal grouped by source with freed-space preview, leftover cleanup tab (dpkg rc residual config, apt autoremove, pacman orphans, unused Flatpak runtimes, old Snap revisions, orphan config/data/cache folders to trash, broken desktop/autostart/service, empty folders), removal history with reinstall commands, package list backup and CSV/JSON/HTML export, detail info (install date/arch/maintainer/homepage/depends/required-by/files/data paths, flatpak permissions, snap publisher/channel), safety (preview fingerprint re-check, driver/important/running/installs warnings, dpkg audit/reboot/pm-busy/pkexec warnings, self-removal block, excluded list), virtual list, favorites/hide/exclude, right-click menu, keyboard. Preview-first dry-run and system-core block kept. Caramel theme default, 10 themes, Korean default.",
+      "features": [
+        "Password asked at most once per batch: apt/pacman/snap/system-Flatpak groups share one pkexec call (cleanup too), per-group result/log/history",
+        "Remove without preview checkbox: preview screen skipped, safety dry-run still runs, one confirmation lists every companion, system-core companion blocks",
+        "After-removal screen stays clean: compact result summary (output collapsed, close button), selection reset, removed items gone immediately",
+        "Faster: parallel listing + cached list + incremental update after removal/cleanup, icon/size caches, listing time shown",
+        "Browser leftover cleanup: uninstalled browser profile/settings/cache folders found (20 browsers, Flatpak/Snap data included), trash, profiles not pre-checked",
+        "Delete data & settings checkbox actually stays checked (v6 reverted on click); found data folders + size shown under the option",
+        "apt/pacman purge: system config purge + home data/settings/cache/state folders to trash after verified removal, all listed in preview",
+        "Only programs I installed shown by default (apt-mark manual / pacman explicit / flatpak / snap / local)",
+        "Multi-select (checkbox, Ctrl, Shift range, select all/invert) removal grouped by source+scope, per-group preview, sequential execute, failed-only retry",
+        "Freed-space preview: per-package sizes, total, data folder size when purging; apt Inst lines shown",
+        "Leftover cleanup tab: residual config (rc), autoremove/orphans, unused Flatpak runtimes, disabled Snap revisions, orphan folders (trash), broken desktop/autostart/service, empty folders",
+        "Removal history saved with date/command/result/freed space/reinstall command; CSV/JSON/HTML export; package list backup with reinstall-all commands",
+        "Detail info: install date, arch, maintainer, homepage, section, depends, required-by, files, data paths/size, running/orphan/residual/duplicate/hold badges",
+        "Safety: preview fingerprint compared before execute, driver/important/running warnings, system warnings (reboot, dpkg audit, pm busy, no pkexec), self block, excluded list",
+        "Virtual list (only visible rows), fuzzy search, filters (running/orphan/residual/warn/duplicate/favorite/hidden/excluded), sort name/size/install date",
+        "Favorites, hide, exclude, right-click menu, copy name/command/path, open containing folder, keyboard arrows/Enter/Delete/Space",
+        "Local OMA/Bufflo installs removable to trash (recoverable); app icons; 10 themes; Korean default"
+      ],
+      "memo": "OneMoreApp public name OMA-Uninstaller. Bufflo pick #2 (2026-12-23), Xubuntu 24.04 KDE X11 first, Arch KVM next. Runtime: pkexec (apt pkexec / pacman polkit). PC build/run and real removal not yet confirmed.",
+      "versions": [
+        {
+          "version": "v13",
+          "date": "2026-12-28",
+          "note": "v13: 전수조사 안전 수정. 미리보기 없이 바로 제거에서도 안전 드라이런 실행(동반 제거 목록 확인·systemd 등 핵심 동반 차단), 실행은 미리보기 목록 그대로만(명시 목록+pkexec 안 범위 가드), 빈 지문 거부, 잔여 청소·시스템 정리 미리보기+보호 검사+지문 강제, 로컬 자기 자신 제거 차단(설정·복원 지점 보호), 목록 캐시 30초 만료+파괴 경로 재조회, 복원 지점 manifest v2+복원 기능, 설정 원자 저장·필드별 복구, Flatpak host 연동·metainfo, deb/rpm 의존성, CSP. v12 이하 빌드 금지. ",
+          "status": "최신",
+          "blocked": false,
+          "memo": ""
+        },
+        {
+          "version": "v12",
+          "date": "2026-12-28",
+          "note": "v12: 실제 파일 검증 수정. 미리보기 확보 용량이 하드링크를 두 번 세고(로컬 앱 516KB→실제 322KB) 스파스 파일을 겉보기 크기로 셌음(50MB 스파스 캐시가 51200KB로 표시, 실제 해제 ~0). 폴더 크기는 트리 안에서 하드링크 inode 1회, 스파스는 할당 블록 기준(작은 파일은 겉보기 유지). 실제 dpkg 848개·apt 시뮬레이션·임시 홈 실제 캐시 구조 스캔으로 검증, 삭제 실행은 하지 않음. v11 이하 빌드 금지.",
+          "status": "이전",
+          "blocked": true,
+          "memo": ""
+        },
+        {
+          "version": "v11",
+          "date": "2026-12-28",
+          "note": "v11: 심화 테스트 수정. v10은 컴파일 자체가 안 됐음(구조체 리터럴 pub(crate), String::display) 수정. 오래된 커널 보호 버그 수정(커널 빌드 번호를 숫자로 비교: 6.8.0-51이 6.8.0-9보다 오래된 것으로 보여 최신 커널이 삭제 대상으로 나왔음, linux-modules-extra·linux-signed-image 인식, grub-efi-amd64-signed 등 핵심 차단 추가). 청소 정확도: 폴더 크기 바이트 정확히 올림(작은 파일 캐시 1.8MB가 0KB로 숨던 문제), 같은 폴더 중복 목록 제거(앱 캐시+주인 없는 폴더, .cache/mozilla와 브라우저 캐시 이중 계산·두 번째 삭제 실패), 휴지통 크기 info 포함, 시스템 로그는 실제 지울 .gz 크기만, 사라진 항목은 실패로 보고, 다운로드 폴더 user-dirs.dirs 따름. 임시 파일: UID 환경변수 대신 실제 uid 검사(소유자 검사 꺼져 있던 문제), 폴더 안 최신 파일 기준, 삭제 실패 보고. 중복 찾기: 내용 전체 해시(앞·뒤 샘플이라 중간만 다른 파일이 중복으로 잡히던 문제), 하드링크·심링크 제외, 100KB 이상. 심링크 폴더를 통한 홈 밖 파일 휴지통 이동 차단, 강제 제거 핵심 차단은 목록에 없어도 이름으로 차단. v10 이하 빌드 금지.",
+          "blocked": true,
+          "status": "이전",
+          "memo": ""
+        },
+        {
+          "version": "v10",
+          "date": "2026-12-28",
+          "note": "v10: CCleaner식 시스템 정리 탭 추가(앱 캐시·썸네일·임시, 브라우저 캐시·쿠키·방문기록 브라우저별 기본 꺼짐, 휴지통, 오래된 다운로드, systemd 저널·시스템 로그, apt/pacman/dnf 패키지 캐시, 안 쓰는 Flatpak·옛 Snap, 오래된 커널 현재+최신 보호, 깨진 바로가기·자동시작·빈 폴더·주인 없는 폴더, 한 화면 검사·선택·미리보기 확인, 홈 파일 휴지통, 비밀번호 1회), 중복 파일 찾기, 예약 자동 정리(systemd 타이머, 안전 항목만 자동/알림만), 디스크 부족 알림, 정리 전후 확보 용량 통계·기록, 제거 전 복원 지점·설정 백업 자동 생성, 강제 제거(깨진 패키지, 핵심 차단 유지, 이중 확인), 시작 프로그램·서비스 관리 탭, 업데이트 확인, 오류 로그 내보내기, 설정 백업/복원, deb/rpm/AppImage/Flatpak 패키지. v9 이하 빌드 금지.",
+          "blocked": true,
+          "status": "이전",
+          "memo": ""
+        },
+        {
+          "version": "v9",
+          "date": "2026-12-28",
+          "status": "빌드 금지",
+          "blocked": true,
+          "memo": "",
+          "note": "v9: 한 번 제거하면 화면 이상해지던 문제 수정(옛 결과 카드가 계속 남아 오른쪽이 길어지고 선택 개수가 어긋남 -> 새 선택/미리보기 때 지우고, 결과는 요약 한 줄+출력 접힘+닫기, 선택·미리보기 초기화, 제거된 항목 즉시 목록에서 제거, 스크롤 고정). 비밀번호 1번만: 출처별 그룹을 pkexec 1회로 묶어 실행(청소 탭도 동일, 그룹별 성공/실패·로그·기록 구분). 미리보기 없이 바로 제거 체크박스 추가(드라이런 명령 실행 안 함, 확인 창 1번에 개수·이름·확보 용량, 핵심 차단 유지, 기본값 꺼짐). 속도: 출처 병렬 조회, 목록 캐시(그룹당 전체 재조회 5~6회 -> 0회), 제거 후 증분 갱신, 아이콘·폴더 크기 캐시, 미리보기 병렬. VM 965개 기준 전체 조회 710~862ms -> 502~605ms. v8 이하 빌드 금지."
+        },
+        {
+          "version": "v8",
+          "date": "2026-12-28",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "v8: 잔여 설정 청소에 지운 브라우저(Chrome/Chromium/Firefox/Brave/Edge/Opera/Vivaldi 등 20종)의 남은 프로필·설정·캐시 폴더 탐지 추가(중첩 프로필·Flatpak·Snap 데이터 포함, 설치된 브라우저는 제외, 프로필은 기본 선택 해제·캐시는 선택, 휴지통 이동). 브라우저 제거 시 데이터 같이 삭제에도 실제 프로필 경로 포함(안정/베타 구분). v7 이하 빌드 금지."
+        },
+        {
+          "version": "v7",
+          "date": "2026-12-28",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "v7: 데이터·설정 같이 삭제 체크가 눌러도 바로 풀리던 버그 수정(설정 먼저 갱신 후 다시 그림), 옵션 행 크게·찾은 데이터 폴더와 크기 표시, apt/pacman purge 시 내 데이터/설정/캐시 폴더도 미리보기 후 휴지통으로. v6 이하 빌드 금지."
+        },
+        {
+          "version": "v6",
+          "date": "2026-12-28",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "v6: manual-only default, multi-remove with freed-space preview, leftover cleanup tab, history/backup/export, detail info, safety warnings + preview fingerprint, virtual list, favorites/hide/exclude, right-click/keyboard. v5 이하 빌드 금지. Core tests + Tauri cargo check + headless screenshots verified; PC build/real removal 확인 전."
+        },
+        {
+          "version": "v5",
+          "date": "2026-12-24",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "v5: OMA/Bufflo local installs removable (new local source: ~/.local desktop entries + ~/.local/opt + ~/Applications AppImages, exact-file preview, home-only deletion, data folders only with purge option), OMA·Bufflo chip + sorted first, app icons in list/detail, Korean buttons default with top 한국어/English toggle. v4 이하 빌드 금지. Core tests 8 pass + fake-HOME harness verified local list/icon/preview/delete; Tauri full build PC 확인 전 (this env lacks gdk-3.0)."
+        },
+        {
+          "version": "v2",
+          "date": "2026-12-23",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "v2: progress status window (task/current item/real % or indeterminate, done/total) + completion/failure notifications for long work; preview/confirm and design unchanged. v1 do not build. PC build/run not yet confirmed."
+        },
+        {
+          "version": "v1",
+          "date": "2026-12-23",
+          "status": "이전",
+          "blocked": true,
+          "memo": "",
+          "note": "First version: apt/pacman/flatpak/snap list + search, dry-run preview with exact command, system-core block, confirm then pkexec removal with verified result, pastel caramel icon, 10 themes, EN/KO."
+        },
+        {
+          "version": "v3",
+          "date": "2026-12-24",
+          "note": "Display name unified to OMA-Uninstaller (OMA- distribution naming). No functional change.",
+          "blocked": true
+        },
+        {
+          "version": "v4",
+          "date": "2026-12-24",
+          "note": "Fix beta build failure E0428: command helper fn run() collided with pub fn run() entry point; helper renamed to run_cmd. Also build/install scripts now look for OMA-Uninstaller_*.AppImage (productName). src-tauri cargo check + core tests pass here; PC beta build not yet confirmed.",
+          "blocked": true
+        }
+      ]
+    }
+  ]
+}

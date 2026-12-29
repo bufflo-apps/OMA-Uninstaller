@@ -1,0 +1,41 @@
+app-id: com.onemoreapp.omauninstaller
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+command: omauninstaller
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --share=network
+  # An uninstaller must see the host: home for data folders/trash,
+  # /usr/share/applications + /var (dpkg info, snap revisions,
+  # package caches, logs) for listing and cleanup sizes.
+  - --filesystem=host
+  # Package managers, pkexec and systemctl do not exist inside the
+  # sandbox; the app runs them on the host via flatpak-spawn --host.
+  - --talk-name=org.freedesktop.Flatpak
+  # Talk to systemd/logind and polkit for service toggles/password prompt.
+  - --system-talk-name=org.freedesktop.systemd1
+  - --system-talk-name=org.freedesktop.PolicyKit1
+modules:
+  - name: omauninstaller
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 omauninstaller /app/bin/omauninstaller
+      - install -Dm644 com.onemoreapp.omauninstaller.desktop /app/share/applications/com.onemoreapp.omauninstaller.desktop
+      - install -Dm644 com.onemoreapp.omauninstaller.metainfo.xml /app/share/metainfo/com.onemoreapp.omauninstaller.metainfo.xml
+      - install -Dm644 icons/512x512.png /app/share/icons/hicolor/512x512/apps/com.onemoreapp.omauninstaller.png
+      - install -Dm644 icons/256x256.png /app/share/icons/hicolor/256x256/apps/com.onemoreapp.omauninstaller.png
+      - install -Dm644 icons/128x128.png /app/share/icons/hicolor/128x128/apps/com.onemoreapp.omauninstaller.png
+    sources:
+      - type: file
+        path: ../src-tauri/target/release/omauninstaller
+      - type: file
+        path: com.onemoreapp.omauninstaller.desktop
+      - type: file
+        path: com.onemoreapp.omauninstaller.metainfo.xml
+      - type: dir
+        path: ../src-tauri/icons
+        dest: icons
